@@ -77,7 +77,7 @@ function autoResizeSelect(selectEl, minPx) {
     var len = selectEl.options[i].text.length;
     if (len > maxLen) maxLen = len;
   }
-  selectEl.style.width = Math.max(minPx || 160, maxLen * 13 + 56) + 'px';
+  selectEl.style.width = Math.min(240, Math.max(minPx || 120, maxLen * 9 + 42)) + 'px';
 }
 
 function bindEvents() {
@@ -161,14 +161,14 @@ function initPeriods(months) {
   }
 
   sel.value = months[0];
-  autoResizeSelect(sel, 155);
+  autoResizeSelect(sel, 130);
   loadPeriodData(months[0]);
 }
 
 function loadPeriodData(periodKey) {
   clearError();
   var sel = document.getElementById('periodSelect');
-  autoResizeSelect(sel, 155);
+  autoResizeSelect(sel, 130);
   var labelText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : periodKey;
   showLoader('正在分析 ' + labelText + ' 資料...');
 
@@ -199,7 +199,7 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
 
   var quickSel = document.getElementById('categoryQuickSelect');
   quickSel.innerHTML = '';
-  var allOpt = el('option', '', '全部類別 ($' + total.toLocaleString() + ' · 100%)');
+  var allOpt = el('option', '', '全部類別 (100%)');
   allOpt.value = 'ALL';
   quickSel.appendChild(allOpt);
 
@@ -213,7 +213,7 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
   for (var j = 0; j < catArr.length; j++) {
     var item = catArr[j];
     var pct = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0';
-    var opt = el('option', '', item.category + ' ($' + item.amount.toLocaleString() + ' · ' + pct + '%)');
+    var opt = el('option', '', item.category + ' ' + pct + '% ($' + item.amount.toLocaleString() + ')');
     opt.value = item.category;
     quickSel.appendChild(opt);
 
@@ -227,7 +227,7 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
   var finalCat = hasActive ? activeCategory : 'ALL';
   quickSel.value = finalCat;
   tableSel.value = finalCat;
-  autoResizeSelect(quickSel, 220);
+  autoResizeSelect(quickSel, 145);
   return finalCat;
 }
 
@@ -246,7 +246,7 @@ function refreshPersonDropdown(kwRecords, activePerson) {
 
   var pSel = document.getElementById('personFilter');
   pSel.innerHTML = '';
-  var allOpt = el('option', '', '全部人員 ($' + total.toLocaleString() + ' · 100%)');
+  var allOpt = el('option', '', '全部人員 (100%)');
   allOpt.value = 'ALL';
   pSel.appendChild(allOpt);
 
@@ -254,7 +254,7 @@ function refreshPersonDropdown(kwRecords, activePerson) {
   for (var j = 0; j < perArr.length; j++) {
     var item = perArr[j];
     var pct = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0';
-    var opt = el('option', '', item.person + ' ($' + item.amount.toLocaleString() + ' · ' + pct + '%)');
+    var opt = el('option', '', item.person + ' ' + pct + '% ($' + item.amount.toLocaleString() + ')');
     opt.value = item.person;
     pSel.appendChild(opt);
     if (item.person === activePerson) hasActive = true;
@@ -262,7 +262,7 @@ function refreshPersonDropdown(kwRecords, activePerson) {
 
   var finalPer = hasActive ? activePerson : 'ALL';
   pSel.value = finalPer;
-  autoResizeSelect(pSel, 210);
+  autoResizeSelect(pSel, 145);
   return finalPer;
 }
 

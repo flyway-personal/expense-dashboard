@@ -77,9 +77,27 @@ body {
 #personFilter,
 #categoryQuickSelect,
 #periodSelect {
-  font-size: 0.98rem;
-  padding: 7px 34px 7px 12px;
-  min-width: 160px;
-  width: auto;
-  max-width: 100%;
+  font-size: 0.9rem;
+  padding: 6px 30px 6px 10px;
+  min-width: 120px;
+  max-width: 240px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* 手機版螢幕（寬度小於 576px）自動調整為緊湊排列 */
+@media (max-width: 576px) {
+  .filter-bar {
+    padding: 12px 14px;
+  }
+  #periodSelect {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  #categoryQuickSelect,
+  #personFilter {
+    max-width: 100%;
+    font-size: 0.85rem;
+  }
 }

@@ -2,7 +2,39 @@ var rawPeriodRecords = [];
 var categoryChartInstance = null;
 var dailyChartInstance = null;
 
+// 雙模式連線：優先使用標準 fetch（不被防追蹤瀏覽器阻擋），失敗時自動退回 JSONP
 function callGasApi(paramsObj, onSuccess, onError) {
+  var query = [];
+  for (var k in paramsObj) {
+    if (paramsObj.hasOwnProperty(k)) {
+      query.push(encodeURIComponent(k) + '=' + encodeURIComponent(paramsObj[k]));
+    }
+  }
+  var baseUrl = APP_CONFIG.GAS_API_URL + '?' + query.join('&');
+
+  if (window.fetch) {
+    fetch(baseUrl, { method: 'GET', redirect: 'follow' })
+      .then(function(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function(res) {
+        if (!res || !res.ok) {
+          onError(new Error((res && res.error) ? res.error : '後端回傳錯誤'));
+          return;
+        }
+        onSuccess(res);
+      })
+      .catch(function() {
+        // 若 fetch 失敗，自動切換為 JSONP 備援模式
+        callGasJsonp(paramsObj, onSuccess, onError);
+      });
+  } else {
+    callGasJsonp(paramsObj, onSuccess, onError);
+  }
+}
+
+function callGasJsonp(paramsObj, onSuccess, onError) {
   var cbName = 'gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
   var query = ['callback=' + encodeURIComponent(cbName)];
   for (var k in paramsObj) {
@@ -15,7 +47,7 @@ function callGasApi(paramsObj, onSuccess, onError) {
   var timeoutMs = (APP_CONFIG && APP_CONFIG.TIMEOUT_MS) ? APP_CONFIG.TIMEOUT_MS : 15000;
   var timer = setTimeout(function() {
     cleanup();
-    onError(new Error('連線 Google Apps Script 逾時'));
+    onError(new Error('連線 Google Apps Script 逾時，請檢查網路或重新整理'));
   }, timeoutMs);
 
   function cleanup() {
@@ -35,7 +67,7 @@ function callGasApi(paramsObj, onSuccess, onError) {
 
   script.onerror = function() {
     cleanup();
-    onError(new Error('無法載入 Google Apps Script 端點，請確認 config.js 中的部署網址與權限設定'));
+    onError(new Error('無法載入資料：瀏覽器可能封鎖了跨網域連線，或 GAS 部署權限未設為「所有人」'));
   };
 
   script.src = APP_CONFIG.GAS_API_URL + '?' + query.join('&');
@@ -68,16 +100,6 @@ function showLoader(msg) {
 
 function hideLoader() {
   document.getElementById('loader').style.display = 'none';
-}
-
-function autoResizeSelect(selectEl, minPx) {
-  var text = selectEl.options[selectEl.selectedIndex] ? selectEl.options[selectEl.selectedIndex].text : '';
-  var maxLen = text.length;
-  for (var i = 0; i < selectEl.options.length; i++) {
-    var len = selectEl.options[i].text.length;
-    if (len > maxLen) maxLen = len;
-  }
-  selectEl.style.width = Math.min(240, Math.max(minPx || 120, maxLen * 9 + 42)) + 'px';
 }
 
 function bindEvents() {
@@ -161,14 +183,12 @@ function initPeriods(months) {
   }
 
   sel.value = months[0];
-  autoResizeSelect(sel, 130);
   loadPeriodData(months[0]);
 }
 
 function loadPeriodData(periodKey) {
   clearError();
   var sel = document.getElementById('periodSelect');
-  autoResizeSelect(sel, 130);
   var labelText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : periodKey;
   showLoader('正在分析 ' + labelText + ' 資料...');
 
@@ -199,7 +219,7 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
 
   var quickSel = document.getElementById('categoryQuickSelect');
   quickSel.innerHTML = '';
-  var allOpt = el('option', '', '全部類別 (100%)');
+  var allOpt = el('option', '', '全部類別');
   allOpt.value = 'ALL';
   quickSel.appendChild(allOpt);
 
@@ -212,8 +232,8 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
   var hasActive = false;
   for (var j = 0; j < catArr.length; j++) {
     var item = catArr[j];
-    var pct = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0';
-    var opt = el('option', '', item.category + ' ' + pct + '% ($' + item.amount.toLocaleString() + ')');
+    var pct = total > 0 ? ((item.amount / total) * 100).toFixed(0) : '0';
+    var opt = el('option', '', item.category + ' (' + pct + '% · $' + item.amount.toLocaleString() + ')');
     opt.value = item.category;
     quickSel.appendChild(opt);
 
@@ -227,7 +247,6 @@ function refreshCategoryDropdowns(baseRecords, activeCategory) {
   var finalCat = hasActive ? activeCategory : 'ALL';
   quickSel.value = finalCat;
   tableSel.value = finalCat;
-  autoResizeSelect(quickSel, 145);
   return finalCat;
 }
 
@@ -246,15 +265,15 @@ function refreshPersonDropdown(kwRecords, activePerson) {
 
   var pSel = document.getElementById('personFilter');
   pSel.innerHTML = '';
-  var allOpt = el('option', '', '全部人員 (100%)');
+  var allOpt = el('option', '', '全部人員');
   allOpt.value = 'ALL';
   pSel.appendChild(allOpt);
 
   var hasActive = false;
   for (var j = 0; j < perArr.length; j++) {
     var item = perArr[j];
-    var pct = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0';
-    var opt = el('option', '', item.person + ' ' + pct + '% ($' + item.amount.toLocaleString() + ')');
+    var pct = total > 0 ? ((item.amount / total) * 100).toFixed(0) : '0';
+    var opt = el('option', '', item.person + ' (' + pct + '% · $' + item.amount.toLocaleString() + ')');
     opt.value = item.person;
     pSel.appendChild(opt);
     if (item.person === activePerson) hasActive = true;
@@ -262,7 +281,6 @@ function refreshPersonDropdown(kwRecords, activePerson) {
 
   var finalPer = hasActive ? activePerson : 'ALL';
   pSel.value = finalPer;
-  autoResizeSelect(pSel, 145);
   return finalPer;
 }
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>消費分析儀表板</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="./style.css" rel="stylesheet">
+  <link href="./style.css?v=2" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
   <div id="loaderText" class="small text-muted">分析資料載入中...</div>
 </div>
 
-<div class="container py-4" style="max-width: 1050px;">
+<div class="container py-3 py-md-4" style="max-width: 1050px;">
   <div id="errorBox" class="alert alert-danger d-none" role="alert"></div>
 
   <!-- 頂部標題 -->
@@ -26,22 +26,22 @@
     </div>
   </div>
 
-  <!-- 精簡下拉篩選列 -->
+  <!-- 精簡下拉篩選列（手機版強制並排不佔空間） -->
   <div class="filter-bar">
-    <div class="d-flex flex-wrap align-items-end gap-3">
-      <div>
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-auto">
         <label for="periodSelect" class="filter-label">📅 統計期間</label>
-        <select id="periodSelect" class="form-select fw-bold text-primary"></select>
+        <select id="periodSelect" class="form-select form-select-sm fw-bold text-primary w-100"></select>
       </div>
-      <div>
-        <label for="categoryQuickSelect" class="filter-label">🏷️ 消費類別（金額 / 佔比）</label>
-        <select id="categoryQuickSelect" class="form-select fw-medium">
+      <div class="col-6 col-md-auto">
+        <label for="categoryQuickSelect" class="filter-label">🏷️ 消費類別</label>
+        <select id="categoryQuickSelect" class="form-select form-select-sm fw-medium w-100">
           <option value="ALL">全部類別</option>
         </select>
       </div>
-      <div>
-        <label for="personFilter" class="filter-label">👤 記錄人員（金額 / 佔比）</label>
-        <select id="personFilter" class="form-select fw-medium">
+      <div class="col-6 col-md-auto">
+        <label for="personFilter" class="filter-label">👤 記錄人員</label>
+        <select id="personFilter" class="form-select form-select-sm fw-medium w-100">
           <option value="ALL">全部人員</option>
         </select>
       </div>
@@ -49,7 +49,7 @@
   </div>
 
   <!-- KPI 卡片 -->
-  <div class="row g-3 mb-3">
+  <div class="row g-2 g-md-3 mb-3">
     <div class="col-6 col-md-3">
       <div class="card p-3 h-100 mb-0">
         <div class="kpi-title">總支出金額</div>
@@ -71,7 +71,7 @@
     <div class="col-6 col-md-3">
       <div class="card p-3 h-100 mb-0">
         <div class="kpi-title">最高支出類別</div>
-        <div id="kpiTopCat" class="kpi-value text-danger" style="font-size: 1.3rem;">-</div>
+        <div id="kpiTopCat" class="kpi-value text-danger" style="font-size: 1.25rem;">-</div>
       </div>
     </div>
   </div>
@@ -126,8 +126,8 @@
   </div>
 </div>
 
-<!-- 先載入設定檔，再載入主程式 -->
-<script src="./config.js"></script>
-<script src="./app.js"></script>
+<!-- 加上 ?v=2 強制清除瀏覽器舊檔快取 -->
+<script src="./config.js?v=2"></script>
+<script src="./app.js?v=2"></script>
 </body>
 </html>
